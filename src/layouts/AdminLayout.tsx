@@ -9,6 +9,7 @@ import { useOwnerAuth } from "../lib/auth";
 import { useOffline } from "../lib/offline";
 import { toast } from "../lib/toast";
 import { BrandLockup } from "../components/Logo";
+import { Footer } from "../components/Footer";
 import { PageLoader, cn } from "../components/ui";
 
 const NAV = [
@@ -138,6 +139,7 @@ export default function AdminLayout() {
         <Suspense fallback={<PageLoader />}>
           <Outlet />
         </Suspense>
+        <Footer className="mt-8" />
       </main>
 
       {/* Mobile bottom nav */}

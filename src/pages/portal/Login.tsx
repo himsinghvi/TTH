@@ -6,6 +6,7 @@ import { publicApi } from "../../lib/api";
 import { useCustomerAuth } from "../../lib/auth";
 import { errorText, toast } from "../../lib/toast";
 import { Logo } from "../../components/Logo";
+import { Footer } from "../../components/Footer";
 import { Button, Field, Input, Select, cn } from "../../components/ui";
 
 type Step = "phone" | "otp" | "register";
@@ -206,6 +207,7 @@ export default function PortalLogin() {
         <div className="mt-auto pt-10 text-center text-xs text-stone-600">
           Shop owner? <a href="/admin/login" className="text-stone-400 underline">Staff login</a>
         </div>
+        <Footer dark className="pb-0" />
       </div>
     </div>
   );

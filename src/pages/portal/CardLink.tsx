@@ -4,6 +4,7 @@ import { publicApi } from "../../lib/api";
 import { useCustomerAuth } from "../../lib/auth";
 import { Logo } from "../../components/Logo";
 import { Button, Spinner } from "../../components/ui";
+import { Footer } from "../../components/Footer";
 
 export default function CardLink() {
   const { token } = useParams();
@@ -27,7 +28,7 @@ export default function CardLink() {
   }, [token, login, nav]);
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-5 bg-ink px-6 text-center text-white">
+    <div className="relative flex min-h-screen flex-col items-center justify-center gap-5 bg-ink px-6 text-center text-white">
       <Logo size={96} />
       {error ? (
         <>
@@ -40,6 +41,7 @@ export default function CardLink() {
           <p className="text-stone-400">Opening your Chai Card…</p>
         </>
       )}
+      <Footer dark className="absolute inset-x-0 bottom-0" />
     </div>
   );
 }

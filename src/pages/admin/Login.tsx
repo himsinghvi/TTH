@@ -6,6 +6,7 @@ import { useOwnerAuth, type OwnerUser } from "../../lib/auth";
 import { errorText } from "../../lib/toast";
 import { Button, Field, Input } from "../../components/ui";
 import { Logo } from "../../components/Logo";
+import { Footer } from "../../components/Footer";
 
 export default function OwnerLogin() {
   const { token, login } = useOwnerAuth();
@@ -80,6 +81,7 @@ export default function OwnerLogin() {
               Demo login: <b>owner@tth.in</b> / <b>TeaHouse@123</b>
             </p>
           )}
+          <Footer className="mt-10" />
         </div>
       </div>
     </div>

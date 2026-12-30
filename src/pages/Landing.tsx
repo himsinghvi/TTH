@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ChevronRight, Coffee, Store } from "lucide-react";
 import { useCustomerAuth, useOwnerAuth } from "../lib/auth";
+import { Footer } from "../components/Footer";
 
 export default function Landing() {
   const owner = useOwnerAuth((s) => s.token);
@@ -42,6 +43,7 @@ export default function Landing() {
         </Link>
       </div>
       <p className="relative mt-10 text-xs text-stone-500">No app to install. Add TTH to your home screen from the browser menu.</p>
+      <Footer dark className="relative mt-6" />
     </div>
   );
 }

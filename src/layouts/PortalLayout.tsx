@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import { Gift, Home, Megaphone, Receipt, User } from "lucide-react";
 import { BrandLockup } from "../components/Logo";
+import { Footer } from "../components/Footer";
 import { PageLoader, cn } from "../components/ui";
 
 const NAV = [
@@ -23,6 +24,7 @@ export default function PortalLayout() {
           <Suspense fallback={<PageLoader />}>
             <Outlet />
           </Suspense>
+          <Footer dark className="mt-8" />
         </main>
         <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-ink-2/95 backdrop-blur safe-bottom">
           <div className="mx-auto grid max-w-lg grid-cols-5">
