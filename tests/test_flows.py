@@ -4,8 +4,10 @@ import os
 import tempfile
 import uuid
 
+# The tests drop and recreate every table, so they only ever use a throwaway database:
+# a temp SQLite file, or TTH_TEST_DATABASE_URL (e.g. an empty Postgres database) if set.
 DB_FILE = os.path.join(tempfile.mkdtemp(), "tth_test.db")
-os.environ["DATABASE_URL"] = f"sqlite:///{DB_FILE}"
+os.environ["DATABASE_URL"] = os.environ.get("TTH_TEST_DATABASE_URL") or f"sqlite:///{DB_FILE}"
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402

@@ -26,17 +26,29 @@ settings = get_settings()
 
 
 def init_db() -> None:
+    import time
+
+    from sqlalchemy.exc import DBAPIError
+
     from app.core.database import SessionLocal
     from app.seed import seed_base, seed_demo
 
-    Base.metadata.create_all(bind=engine)
-    db = SessionLocal()
-    try:
-        shop = seed_base(db)
-        if settings.SEED_DEMO:
-            seed_demo(db, shop)
-    finally:
-        db.close()
+    # Two serverless instances can start at once and race to create tables or the shop; the loser retries.
+    for attempt in range(3):
+        db = SessionLocal()
+        try:
+            Base.metadata.create_all(bind=engine)
+            shop = seed_base(db)
+            if settings.SEED_DEMO:
+                seed_demo(db, shop)
+            return
+        except DBAPIError:
+            db.rollback()
+            if attempt == 2:
+                raise
+            time.sleep(1 + attempt)
+        finally:
+            db.close()
 
 
 @asynccontextmanager
