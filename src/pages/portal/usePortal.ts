@@ -13,7 +13,8 @@ export interface PortalMe {
 }
 
 export function usePortalMe() {
-  return useQuery({ queryKey: ["portal-me"], queryFn: () => portalApi.get<PortalMe>("/portal/me"), refetchOnWindowFocus: true });
+  // Polls while the app is open so a stamp added at the counter shows up within seconds.
+  return useQuery({ queryKey: ["portal-me"], queryFn: () => portalApi.get<PortalMe>("/portal/me"), refetchOnWindowFocus: true, refetchInterval: 8000 });
 }
 
 export const darkCard = "rounded-3xl border border-white/10 bg-white/[0.04]";

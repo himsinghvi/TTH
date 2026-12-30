@@ -209,3 +209,22 @@ def test_analytics_endpoints(client):
         assert client.get(f"/api/v1/analytics/{path}").status_code == 200
     r = client.get("/api/v1/analytics/export", params={"kind": "customers"})
     assert r.status_code == 200 and "Rahul Sharma" in r.text
+
+
+def test_session_renews_when_token_is_old(client):
+    import time
+
+    import jwt
+
+    from app.core.config import get_settings
+
+    fresh = client.get("/api/v1/auth/me")
+    assert fresh.status_code == 200 and "x-session-token" not in fresh.headers
+
+    me = fresh.json()
+    old = jwt.encode({"sub": me["user_id"], "shop_id": me["shop_id"], "kind": "user", "role": me["role"],
+                      "iat": int(time.time()) - 3 * 86400, "exp": int(time.time()) + 3600}, get_settings().JWT_SECRET, algorithm="HS256")
+    r = client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {old}"})
+    assert r.status_code == 200
+    renewed = r.headers["x-session-token"]
+    assert client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {renewed}"}).status_code == 200

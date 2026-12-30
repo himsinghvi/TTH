@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
 import { ChevronRight, Maximize2, MessageCircle, QrCode } from "lucide-react";
 import { greeting, relative } from "../../lib/format";
 import { cardLink, usePortalPublicUrl } from "../../lib/cardLink";
+import { toast } from "../../lib/toast";
 import { ErrorState, Modal, PageLoader } from "../../components/ui";
 import { StampCard } from "../../components/StampCard";
 import { RewardCard } from "../../components/RewardCard";
@@ -13,6 +14,23 @@ export default function PortalHome() {
   const { data, isLoading, error, refetch } = usePortalMe();
   const publicUrl = usePortalPublicUrl();
   const [bigQr, setBigQr] = useState(false);
+  const seen = useRef<{ visits: number; rewards: number } | null>(null);
+
+  useEffect(() => {
+    if (!data?.loyalty) return;
+    const now = { visits: data.loyalty.lifetime_visits, rewards: data.available_rewards.length };
+    const before = seen.current;
+    seen.current = now;
+    if (!before) return;
+    if (now.rewards > before.rewards) {
+      setBigQr(false);
+      toast.success(`🎉 You unlocked ${data.available_rewards[0]?.name ?? "a reward"}!`);
+    } else if (now.visits > before.visits) {
+      setBigQr(false);
+      toast.success("☕ Stamp added. Enjoy your chai!");
+    }
+  }, [data]);
+
   if (isLoading) return <PageLoader />;
   if (error || !data) return <ErrorState error={error} onRetry={refetch} />;
   const { customer, loyalty } = data;

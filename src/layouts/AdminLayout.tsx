@@ -2,7 +2,7 @@ import { Suspense, useEffect } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
-  BarChart3, Bell, Gift, LayoutDashboard, LogOut, Megaphone, Menu, Package, QrCode, Receipt, Settings, ShoppingBag, Users, WifiOff, RefreshCw,
+  BarChart3, Bell, Gift, LayoutDashboard, LogOut, Megaphone, Menu, Package, QrCode, Receipt, ScanLine, Settings, ShoppingBag, Users, WifiOff, RefreshCw,
 } from "lucide-react";
 import { api } from "../lib/api";
 import { useOwnerAuth } from "../lib/auth";
@@ -13,6 +13,7 @@ import { PageLoader, cn } from "../components/ui";
 
 const NAV = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, end: true },
+  { to: "/admin/stamp", label: "Scan & Stamp", icon: ScanLine },
   { to: "/admin/pos", label: "New Sale", icon: ShoppingBag },
   { to: "/admin/customers", label: "Customers", icon: Users },
   { to: "/admin/sales", label: "Bills", icon: Receipt },
@@ -27,9 +28,9 @@ const NAV = [
 
 const MOBILE_NAV = [
   { to: "/admin", label: "Home", icon: LayoutDashboard, end: true },
+  { to: "/admin/pos", label: "Sale", icon: ShoppingBag },
+  { to: "/admin/stamp", label: "Stamp", icon: ScanLine, primary: true },
   { to: "/admin/customers", label: "Customers", icon: Users },
-  { to: "/admin/pos", label: "Sale", icon: ShoppingBag, primary: true },
-  { to: "/admin/campaigns", label: "Campaigns", icon: Megaphone },
   { to: "/admin/more", label: "More", icon: Menu },
 ];
 

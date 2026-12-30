@@ -26,16 +26,17 @@ settings = get_settings()
 
 
 def init_db() -> None:
-    Base.metadata.create_all(bind=engine)
-    if settings.SEED_DEMO:
-        from app.seed import seed_base, seed_demo
-        from app.core.database import SessionLocal
+    from app.core.database import SessionLocal
+    from app.seed import seed_base, seed_demo
 
-        db = SessionLocal()
-        try:
-            seed_demo(db, seed_base(db))
-        finally:
-            db.close()
+    Base.metadata.create_all(bind=engine)
+    db = SessionLocal()
+    try:
+        shop = seed_base(db)
+        if settings.SEED_DEMO:
+            seed_demo(db, shop)
+    finally:
+        db.close()
 
 
 @asynccontextmanager

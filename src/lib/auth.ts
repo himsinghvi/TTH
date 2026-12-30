@@ -15,6 +15,7 @@ interface OwnerAuth {
   token: string | null;
   user: OwnerUser | null;
   login: (token: string, user: OwnerUser) => void;
+  setToken: (token: string) => void;
   logout: () => void;
 }
 
@@ -24,6 +25,7 @@ export const useOwnerAuth = create<OwnerAuth>()(
       token: null,
       user: null,
       login: (token, user) => set({ token, user }),
+      setToken: (token) => set({ token }),
       logout: () => set({ token: null, user: null }),
     }),
     { name: "tth-owner" },
@@ -51,9 +53,11 @@ configureScope(
   "owner",
   () => useOwnerAuth.getState().token,
   () => useOwnerAuth.getState().logout(),
+  (token) => useOwnerAuth.getState().setToken(token),
 );
 configureScope(
   "customer",
   () => useCustomerAuth.getState().token,
   () => useCustomerAuth.getState().logout(),
+  (token) => useCustomerAuth.getState().login(token),
 );

@@ -73,11 +73,12 @@ def seed_base(db) -> Shop:
     if shop:
         print("Shop already exists, skipping base seed.")
         return shop
-    shop = Shop(name="The Tea House", slug="the-tea-house", phone="9800000000",
-                address="Main Market Road", timezone="Asia/Kolkata", currency="INR", settings={})
+    # Fixed IDs keep the owner's saved login valid if a throwaway database (e.g. SQLite in /tmp on Vercel) is recreated.
+    shop = Shop(id=str(uuid.uuid5(uuid.NAMESPACE_URL, "tth:shop:the-tea-house")), name="The Tea House", slug="the-tea-house",
+                phone="9800000000", address="Main Market Road", timezone="Asia/Kolkata", currency="INR", settings={})
     db.add(shop)
     db.flush()
-    db.add(User(shop_id=shop.id, name="TTH Owner", email=OWNER_EMAIL, password_hash=hash_password(OWNER_PASSWORD), role="OWNER"))
+    db.add(User(id=str(uuid.uuid5(uuid.NAMESPACE_URL, f"tth:user:{OWNER_EMAIL}")), shop_id=shop.id, name="TTH Owner", email=OWNER_EMAIL, password_hash=hash_password(OWNER_PASSWORD), role="OWNER"))
     cats = {}
     for i, name in enumerate(CATEGORIES):
         c = ProductCategory(shop_id=shop.id, name=name, display_order=i + 1)

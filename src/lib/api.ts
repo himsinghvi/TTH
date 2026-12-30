@@ -10,14 +10,17 @@ export class ApiError extends Error {
 
 type TokenGetter = () => string | null;
 type UnauthorizedHandler = () => void;
+type TokenSetter = (token: string) => void;
 
-const scopes: Record<"owner" | "customer", { token: TokenGetter; onUnauthorized: UnauthorizedHandler }> = {
-  owner: { token: () => null, onUnauthorized: () => {} },
-  customer: { token: () => null, onUnauthorized: () => {} },
+interface Scope { token: TokenGetter; onUnauthorized: UnauthorizedHandler; onRenewed: TokenSetter }
+
+const scopes: Record<"owner" | "customer", Scope> = {
+  owner: { token: () => null, onUnauthorized: () => {}, onRenewed: () => {} },
+  customer: { token: () => null, onUnauthorized: () => {}, onRenewed: () => {} },
 };
 
-export function configureScope(scope: "owner" | "customer", token: TokenGetter, onUnauthorized: UnauthorizedHandler) {
-  scopes[scope] = { token, onUnauthorized };
+export function configureScope(scope: "owner" | "customer", token: TokenGetter, onUnauthorized: UnauthorizedHandler, onRenewed: TokenSetter) {
+  scopes[scope] = { token, onUnauthorized, onRenewed };
 }
 
 async function request<T>(scope: "owner" | "customer" | "public", method: string, path: string, body?: unknown): Promise<T> {
@@ -32,6 +35,8 @@ async function request<T>(scope: "owner" | "customer" | "public", method: string
   } catch {
     throw new ApiError(0, "NETWORK", "No internet connection. Please check and try again.");
   }
+  const renewed = res.headers.get("X-Session-Token");
+  if (renewed && s && token) s.onRenewed(renewed);
   const isJson = res.headers.get("content-type")?.includes("application/json");
   const data = isJson ? await res.json() : null;
   if (!res.ok) {

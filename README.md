@@ -26,13 +26,26 @@ The repo is a single Vercel project. Vercel builds the web app (Vite) and serves
 
 1. Push the `v1` folder to GitHub (or run `npx vercel` inside `v1`).
 2. In Vercel, click **Add New → Project** and import the repo. If `v1` isn't the repo root, set **Root Directory** to `v1`. The other settings come from `vercel.json`.
-3. **Database:** go to **Storage → Create → Neon (Postgres)** and connect it to the project. This sets `POSTGRES_URL`, which the app picks up automatically. Tables are created on the first request, and an empty database is filled with demo data. Set `SEED_DEMO=false` to start empty instead.
-   Without a database the app still runs, on a temporary SQLite file in `/tmp`. It resets whenever Vercel starts a new instance, so use it only for a quick look.
+3. **Database:** go to **Storage → Create → Neon (Postgres)** and connect it to the project. This sets `POSTGRES_URL`, which the app picks up automatically. Tables are created on the first request. An empty database gets only the shop, the owner login, the menu and the Chai Card rules, with no customers. Set `SEED_DEMO=true` to add demo customers and sales.
+   **Without a database the app still runs, but on a temporary SQLite file in `/tmp`. Vercel wipes it whenever it starts a new instance, so customers, stamps and bills disappear.** Use this only for a quick look.
 4. **Environment variables** (Settings → Environment Variables):
    - `JWT_SECRET`: a long random string.
    - `DEMO_OTP`: `true` until an SMS/WhatsApp provider is connected.
    - `SEED_DEMO`: `false` for a real shop.
 5. Deploy. Then open **Settings → Shop → Public app address** in the app and enter your Vercel URL (e.g. `https://tth.vercel.app`), so printed QR cards and invite links point to it. Vercel serves over https, so camera scanning works on phones and tablets.
+
+### Marking a tea on the Chai Card (Scan & Stamp)
+
+1. Open **Scan & Stamp**: the first item in the sidebar, or the gold button in the middle of the bottom bar on a phone.
+2. Scan the customer's QR: their printed card, or the QR on the home screen of their app. Without a camera, type the card number (`TTH-000101`) or their mobile number.
+3. Their card appears. The drink defaults to Tea, or to their favourite drink. Choose Cash or UPI and tap **Mark Tea taken**. If a reward is ready (e.g. Free Tea), tap it first, then **Give Free Tea**.
+4. The bill is saved and the stamp is added. The customer's app shows the new stamp within about 8 seconds, without a reload.
+
+Normal Chai Card rules apply: one stamp per day and a ₹12 minimum. The screen says before you tap if a visit won't earn a stamp.
+
+### Staying signed in
+
+Owner and customer sessions are saved in the browser and renew automatically while in use: 60 days of inactivity for the owner, 365 days for customers. Only **Log out**, or clearing the browser's site data, signs a device out.
 
 ### QR cards and phones on the shop Wi-Fi
 
@@ -67,6 +80,7 @@ Try this: open **New sale**, type `9876543210`, add a Tea and a Bun Maska, and t
 | S07 | Customer profile: stamps, purchases, rewards, campaigns, loyalty history | `/admin/customers/:id` |
 | S08 | Printable QR loyalty card | `/admin/customers/:id/card` |
 | — | Shop QR poster: customers scan it to sign in or create a Chai Card | `/admin/shop-qr` |
+| — | Scan & Stamp: scan a customer's QR and mark their tea in one tap | `/admin/stamp` |
 | S09 | Menu & prices | `/admin/products` |
 | S10 | Campaign builder (templates → details → audience → rules → reward → message → review) | `/admin/campaigns/new` |
 | S11 | Campaign list | `/admin/campaigns` |

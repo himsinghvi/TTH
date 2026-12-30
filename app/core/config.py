@@ -25,14 +25,16 @@ class Settings(BaseSettings):
     APP_ENV: str = "development"
     DATABASE_URL: str = ""
     JWT_SECRET: str = "change-me-in-production-tth-secret"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 720
-    CUSTOMER_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 30
+    # Sessions renew themselves while in use (see deps.py), so these are "idle for this long" limits.
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 60
+    CUSTOMER_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 365
     FRONTEND_URL: str = "http://localhost:5173"
     # When true, OTP codes are returned in the API response (no SMS/WhatsApp provider configured).
     DEMO_OTP: bool = True
     OTP_EXPIRE_MINUTES: int = 10
-    # Fill an empty database with the demo shop, menu, customers and sales on startup.
-    SEED_DEMO: bool = ON_VERCEL
+    # An empty database always gets the shop, owner login, menu and Chai Card rules.
+    # SEED_DEMO also adds demo customers, sales and campaigns.
+    SEED_DEMO: bool = False
 
     @model_validator(mode="after")
     def _normalise_db_url(self):

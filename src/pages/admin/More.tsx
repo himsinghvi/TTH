@@ -1,10 +1,11 @@
 import { Link, useNavigate } from "react-router-dom";
-import { BarChart3, Bell, ChevronRight, Gift, LogOut, Package, QrCode, Receipt, Settings, Smartphone } from "lucide-react";
+import { BarChart3, Bell, ChevronRight, Gift, LogOut, Megaphone, Package, QrCode, Receipt, Settings, Smartphone } from "lucide-react";
 import { api } from "../../lib/api";
 import { useOwnerAuth } from "../../lib/auth";
 import { Card } from "../../components/ui";
 
 const ITEMS = [
+  { to: "/admin/campaigns", label: "Campaigns", help: "Offers, lucky draws, bring-a-friend", icon: Megaphone },
   { to: "/admin/shop-qr", label: "Shop QR", help: "Counter poster: customers scan to join", icon: QrCode },
   { to: "/admin/sales", label: "Bills", help: "Receipts, cancel or refund", icon: Receipt },
   { to: "/admin/rewards", label: "Rewards", help: "Free items waiting for customers", icon: Gift },

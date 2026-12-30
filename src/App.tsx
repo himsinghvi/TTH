@@ -24,6 +24,7 @@ const Reports = lazy(() => import("./pages/admin/Reports"));
 const Settings = lazy(() => import("./pages/admin/Settings"));
 const More = lazy(() => import("./pages/admin/More"));
 const ShopQr = lazy(() => import("./pages/admin/ShopQr"));
+const Stamp = lazy(() => import("./pages/admin/Stamp"));
 
 const PortalLogin = lazy(() => import("./pages/portal/Login"));
 const PortalCardLink = lazy(() => import("./pages/portal/CardLink"));
@@ -81,6 +82,7 @@ export default function App() {
             <Route path="settings" element={<Settings />} />
             <Route path="more" element={<More />} />
             <Route path="shop-qr" element={<ShopQr />} />
+            <Route path="stamp" element={<Stamp />} />
           </Route>
 
           <Route path="/my/login" element={<PortalLogin />} />

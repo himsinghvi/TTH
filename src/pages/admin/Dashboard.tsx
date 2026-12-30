@@ -60,7 +60,7 @@ export default function Dashboard() {
     { label: "New sale", icon: ShoppingBag, to: "/admin/pos", primary: true },
     { label: "Add customer", icon: UserPlus, to: "/admin/pos?register=1" },
     { label: "Search customer", icon: Search, to: "/admin/customers" },
-    { label: "Scan QR", icon: QrCode, to: "/admin/pos?scan=1" },
+    { label: "Scan & Stamp", icon: QrCode, to: "/admin/stamp" },
     { label: "Create campaign", icon: Megaphone, to: "/admin/campaigns/new" },
   ];
 
