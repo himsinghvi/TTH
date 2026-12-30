@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
 import { ChevronRight, Maximize2, MessageCircle, QrCode } from "lucide-react";
-import { greeting, relative } from "../../lib/format";
+import { fmtPhone, greeting, relative } from "../../lib/format";
 import { cardLink, usePortalPublicUrl } from "../../lib/cardLink";
 import { toast } from "../../lib/toast";
 import { ErrorState, Modal, PageLoader } from "../../components/ui";
@@ -76,6 +76,23 @@ export default function PortalHome() {
 
       <Link to="/my/offers" className={`${darkCard} flex items-center justify-between p-4`}>
         <span><span className="block font-semibold">✨ Offers & contests</span><span className="text-sm text-stone-400">Lucky draws, combos and bring-a-friend</span></span>
+        <ChevronRight className="h-5 w-5 text-stone-500" />
+      </Link>
+
+      <Link to="/my/offers" className={`${darkCard} flex items-center gap-4 p-4`}>
+        <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl bg-gold-400/10">
+          <span className="text-xl font-bold leading-none text-gold-200">{data.referral_counts.total}</span>
+          <span className="mt-0.5 text-[10px] text-stone-400">friends</span>
+        </div>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">🤝 My referrals</span>
+          <span className="block text-sm text-stone-400">
+            {data.referral_counts.total === 0
+              ? "Invite friends with your mobile number"
+              : `${data.referral_counts.total} joined with your number · ${data.referral_counts.completed} treat${data.referral_counts.completed === 1 ? "" : "s"} earned`}
+          </span>
+          <span className="block font-mono text-xs tracking-wider text-gold-300">Code: {fmtPhone(customer.referral_code)}</span>
+        </span>
         <ChevronRight className="h-5 w-5 text-stone-500" />
       </Link>
 

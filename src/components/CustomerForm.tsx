@@ -107,8 +107,8 @@ export function RegisterCustomerModal({
                 ))}
               </Select>
             </Field>
-            <Field label="Referral code" hint="If a friend referred them" className="sm:col-span-2">
-              <Input placeholder="e.g. RAHUXY12" value={referral} onChange={(e) => setReferral(e.target.value.toUpperCase())} />
+            <Field label="Referred by (friend's mobile number)" hint="The referral code is the friend's mobile number" className="sm:col-span-2">
+              <Input placeholder="e.g. 98765 43210" inputMode="tel" value={referral} onChange={(e) => setReferral(e.target.value)} />
             </Field>
           </div>
         )}

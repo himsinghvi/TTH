@@ -160,11 +160,19 @@ def test_combo_discount_and_preview(client):
 def test_referral_rewards_on_first_purchase(client):
     p = products(client)
     referrer = client.post("/api/v1/customers", json={"name": "Ref Ravi", "phone": "9000000007"}).json()["customer"]
+    assert referrer["referral_code"] == "9000000007"
     friend = client.post("/api/v1/customers", json={"name": "New Nisha", "phone": "9000000008",
-                                                    "referral_code": referrer["referral_code"]}).json()["customer"]
+                                                    "referral_code": "+91 90000 00007"}).json()["customer"]
+    assert client.get(f"/api/v1/customers/{referrer['id']}").json()["referral_counts"] == {"total": 1, "completed": 0}
     sale(client, friend["id"], [{"product_id": p["TEA-12"], "quantity": 1}])
     assert any(r["source"] == "REFERRAL" for r in client.get(f"/api/v1/rewards/eligible/{friend['id']}").json()["items"])
     assert any(r["source"] == "REFERRAL" for r in client.get(f"/api/v1/rewards/eligible/{referrer['id']}").json()["items"])
+    assert client.get(f"/api/v1/customers/{referrer['id']}").json()["referral_counts"] == {"total": 1, "completed": 1}
+    listed = client.get("/api/v1/customers", params={"q": "9000000007"}).json()["items"][0]
+    assert listed["referral_counts"]["completed"] == 1
+
+    bad = client.post("/api/v1/customers", json={"name": "No Friend", "phone": "9000000009", "referral_code": "9111111111"})
+    assert bad.status_code == 422 and bad.json()["error"]["code"] == "INVALID_REFERRAL"
 
 
 def test_campaign_lifecycle_and_draw(client):

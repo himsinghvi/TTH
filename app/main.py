@@ -31,6 +31,7 @@ def init_db() -> None:
     from sqlalchemy.exc import DBAPIError
 
     from app.core.database import SessionLocal
+    from app.modules.customers.service import sync_referral_codes
     from app.seed import seed_base, seed_demo
 
     # Two serverless instances can start at once and race to create tables or the shop; the loser retries.
@@ -39,6 +40,7 @@ def init_db() -> None:
         try:
             Base.metadata.create_all(bind=engine)
             shop = seed_base(db)
+            sync_referral_codes(db)
             if settings.SEED_DEMO:
                 seed_demo(db, shop)
             return

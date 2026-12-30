@@ -170,7 +170,7 @@ function TemplatesTab({ data }: { data: ShopSettings }) {
   return (
     <div className="space-y-4">
       <p className="rounded-xl bg-cream px-4 py-3 text-sm text-stone-600">
-        Placeholders: <code>{"{name}"}</code> first name · <code>{"{reward}"}</code> reward name · <code>{"{code}"}</code> card number · <code>{"{referral_code}"}</code> bring-a-friend code
+        Placeholders: <code>{"{name}"}</code> first name · <code>{"{reward}"}</code> reward name · <code>{"{code}"}</code> card number · <code>{"{referral_code}"}</code> bring-a-friend code (their mobile number)
       </p>
       {data.template_keys.map((k) => (
         <Card key={k} className="p-5">

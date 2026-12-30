@@ -489,7 +489,7 @@ export default function CampaignWizard() {
       {draft && step === 5 && (
         <div className="grid gap-4 md:grid-cols-2">
           <Card className="space-y-4 p-5">
-            <Field label="Message to customers" hint="Use {name} for the customer's first name, {referral_code} for their bring-a-friend code and {code} for their card number">
+            <Field label="Message to customers" hint="Use {name} for the customer's first name, {referral_code} for their bring-a-friend code (their mobile number) and {code} for their card number">
               <Textarea className="min-h-[140px]" value={draft.message_template} onChange={(e) => set({ message_template: e.target.value })} />
             </Field>
             <div>
@@ -511,7 +511,7 @@ export default function CampaignWizard() {
           <div className="rounded-3xl bg-[#e5ddd5] p-4">
             <div className="mb-2 text-center text-[11px] text-stone-500">Preview</div>
             <div className="ml-auto max-w-[85%] rounded-2xl rounded-tr-sm bg-[#dcf8c6] px-3 py-2 text-sm shadow-sm">
-              {(draft.message_template || "Your message will appear here").replaceAll("{name}", "Rahul").replaceAll("{referral_code}", "RAHUL42").replaceAll("{code}", "TTH-0001").replaceAll("{reward}", "a free tea").replaceAll("{shop}", "The Tea House")}
+              {(draft.message_template || "Your message will appear here").replaceAll("{name}", "Rahul").replaceAll("{referral_code}", "9876543210").replaceAll("{code}", "TTH-0001").replaceAll("{reward}", "a free tea").replaceAll("{shop}", "The Tea House")}
               <div className="mt-1 text-right text-[10px] text-stone-500">10:30 am ✓✓</div>
             </div>
           </div>

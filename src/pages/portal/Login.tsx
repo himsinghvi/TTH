@@ -187,8 +187,8 @@ export default function PortalLogin() {
                 {menu?.items.filter((m) => m.category === "Tea" || m.category === "Coffee").map((m) => <option key={m.id} value={m.id}>{m.emoji} {m.name}</option>)}
               </Select>
             </Field>
-            <Field label={<span className="text-stone-300">Friend's referral code <span className="text-stone-500">(optional)</span></span>}>
-              <Input value={form.referral_code} onChange={(e) => setForm({ ...form, referral_code: e.target.value.toUpperCase() })} />
+            <Field label={<span className="text-stone-300">Friend's mobile number <span className="text-stone-500">(optional, if a friend invited you)</span></span>}>
+              <Input inputMode="tel" placeholder="e.g. 98765 43210" value={form.referral_code} onChange={(e) => setForm({ ...form, referral_code: e.target.value })} />
             </Field>
             <button
               type="button"

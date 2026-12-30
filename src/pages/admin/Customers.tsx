@@ -50,6 +50,7 @@ export default function Customers() {
           <option value="last_visit">Last visit</option>
           <option value="visits">Most visits</option>
           <option value="spend">Top spend</option>
+          <option value="referrals">Most referrals</option>
           <option value="recent">Newest</option>
           <option value="name">Name A–Z</option>
         </Select>
@@ -80,6 +81,14 @@ export default function Customers() {
                   {c.segments.slice(0, 3).map((s) => (
                     <SegmentBadge key={s} segment={s} />
                   ))}
+                  {c.referral_counts.total > 0 && (
+                    <span
+                      className="rounded-full bg-gold-50 px-2 py-0.5 text-[11px] font-semibold text-gold-800"
+                      title={`${c.referral_counts.total} friend(s) joined with their number, ${c.referral_counts.completed} made a first purchase`}
+                    >
+                      🤝 {c.referral_counts.total} referral{c.referral_counts.total > 1 ? "s" : ""}
+                    </span>
+                  )}
                 </div>
                 <div className="text-xs text-stone-500">
                   {c.phone} · {c.customer_code}

@@ -76,9 +76,10 @@ def summary(db: Session, ctx: OwnerContext, c: Customer) -> dict:
     account = loyalty.get_account(db, c, program) if program else None
     rewards = db.scalars(select(Reward).where(Reward.customer_id == c.id, Reward.status == "AVAILABLE").order_by(Reward.earned_at)).all()
     qr = svc.active_qr(db, c.id)
+    refs = svc.referral_counts(db, ctx.shop_id, [c.id]).get(c.id)
     db.commit()
     return {
-        **svc.serialize_customer(c, stats, segs),
+        **svc.serialize_customer(c, stats, segs, referrals=refs),
         "loyalty": loyalty.progress(db, program, account),
         "available_rewards": [serialize_reward(r) for r in rewards],
         "qr_token": qr.token if qr else None,
@@ -103,6 +104,7 @@ def list_customers(
     settings = shop_settings(ctx.shop)
     all_stats = svc.customer_stats(db, ctx.shop_id)
     champ = svc.champion_threshold(all_stats)
+    refs = svc.referral_counts(db, ctx.shop_id)
     rows = []
     counts: dict[str, int] = {}
     for c in customers:
@@ -112,12 +114,13 @@ def list_customers(
             counts[s] = counts.get(s, 0) + 1
         if segment and segment != "ALL" and segment not in segs:
             continue
-        rows.append(svc.serialize_customer(c, st, segs))
+        rows.append(svc.serialize_customer(c, st, segs, referrals=refs.get(c.id)))
     keyfn = {
         "recent": lambda r: r["created_at"] or "",
         "last_visit": lambda r: r["stats"]["last_visit_at"] or "",
         "visits": lambda r: r["stats"]["transactions"],
         "spend": lambda r: r["stats"]["total_spend_paise"],
+        "referrals": lambda r: (r["referral_counts"]["total"], r["referral_counts"]["completed"]),
         "name": lambda r: r["name"].lower(),
     }.get(sort)
     if keyfn:
@@ -193,6 +196,7 @@ def update_customer(customer_id: str, body: CustomerPatch, ctx: OwnerContext = D
         if dup:
             raise AppError(409, "DUPLICATE_PHONE", f"This number already belongs to {dup.name} ({dup.customer_code})")
         c.phone = phone
+        c.referral_code = phone
     if changes.get("name"):
         c.name = " ".join(changes["name"].split())
     for f in ("date_of_birth", "preferred_product_id", "notes"):
@@ -214,6 +218,7 @@ def delete_customer(customer_id: str, ctx: OwnerContext = Depends(require_owner_
     c.status = "DELETED"
     c.name = "Deleted customer"
     c.phone = f"del-{c.id[:12]}"
+    c.referral_code = c.phone
     c.date_of_birth = None
     c.notes = None
     c.whatsapp_opt_in = False

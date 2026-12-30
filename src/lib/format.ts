@@ -66,6 +66,11 @@ export function greeting() {
   return "Good evening";
 }
 
+/** 9876543210 → "98765 43210" */
+export function fmtPhone(p: string | null | undefined) {
+  return p && /^\d{10}$/.test(p) ? `${p.slice(0, 5)} ${p.slice(5)}` : p ?? "";
+}
+
 export function maskPhone(p: string) {
   return p.length >= 10 ? `${p.slice(0, 2)}XXXXXX${p.slice(-2)}` : p;
 }

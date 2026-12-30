@@ -80,6 +80,8 @@ export interface Customer {
   consent_source: string | null;
   source: string;
   referral_code: string;
+  /** People who joined with this customer's code; completed = the friend made their first purchase. */
+  referral_counts: { total: number; completed: number };
   notes: string | null;
   status: string;
   deletion_requested_at: string | null;

@@ -1,12 +1,12 @@
 import re
 from datetime import date
 
-from sqlalchemy import case, func, select
+from sqlalchemy import case, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
-from app.core.security import random_code, random_token
+from app.core.security import random_token
 from app.core.timeutil import iso, local_today, to_local, utcnow
 from app.models import (
     Customer,
@@ -56,13 +56,43 @@ def _next_customer_code(db: Session, shop_id: str) -> str:
     return f"TTH-{(max(nums) if nums else 100) + 1:06d}"
 
 
-def _unique_referral_code(db: Session, shop_id: str, name: str) -> str:
-    base = re.sub(r"[^A-Z]", "", name.upper())[:4] or "CHAI"
-    for _ in range(20):
-        code = f"{base}{random_code(4)}"
-        if not db.scalar(select(Customer.id).where(Customer.shop_id == shop_id, Customer.referral_code == code)):
-            return code
-    return random_code(8)
+def find_referrer(db: Session, shop_id: str, code: str | None) -> Customer | None:
+    """A referral code is the friend's mobile number (any format: +91, spaces, dashes). Older word codes still work."""
+    code = (code or "").strip()
+    if not code:
+        return None
+    digits = re.sub(r"\D", "", code)
+    if len(digits) >= 10:
+        try:
+            friend = find_by_phone(db, shop_id, normalize_phone(digits))
+        except AppError:
+            friend = None
+        if friend:
+            return friend
+    return db.scalar(select(Customer).where(Customer.shop_id == shop_id, Customer.status == "ACTIVE",
+                                            func.upper(Customer.referral_code) == code.upper()))
+
+
+def sync_referral_codes(db: Session) -> int:
+    """Make every customer's referral code their mobile number (codes used to be random words)."""
+    n = db.execute(update(Customer).where(Customer.referral_code != Customer.phone).values(referral_code=Customer.phone)).rowcount
+    db.commit()
+    return n or 0
+
+
+def referral_counts(db: Session, shop_id: str, customer_ids: list[str] | None = None) -> dict[str, dict]:
+    q = (
+        select(Referral.referrer_id, func.count(Referral.id),
+               func.sum(case((Referral.status == "COMPLETED", 1), else_=0)))
+        .where(Referral.shop_id == shop_id)
+        .group_by(Referral.referrer_id)
+    )
+    if customer_ids is not None:
+        q = q.where(Referral.referrer_id.in_(customer_ids))
+    return {cid: {"total": int(total), "completed": int(done or 0)} for cid, total, done in db.execute(q)}
+
+
+NO_REFERRALS = {"total": 0, "completed": 0}
 
 
 def active_qr(db: Session, customer_id: str) -> CustomerQRCode | None:
@@ -122,12 +152,10 @@ def create_customer(
         return existing, False
 
     referrer = None
-    if referral_code:
-        referrer = db.scalar(
-            select(Customer).where(Customer.shop_id == shop.id, Customer.referral_code == referral_code.strip().upper())
-        )
+    if referral_code and referral_code.strip():
+        referrer = find_referrer(db, shop.id, referral_code)
         if not referrer:
-            raise AppError(422, "INVALID_REFERRAL", "Referral code not found")
+            raise AppError(422, "INVALID_REFERRAL", "No TTH customer has that mobile number. Check your friend's number, or leave it empty.")
 
     now = utcnow()
     c = Customer(
@@ -141,7 +169,7 @@ def create_customer(
         consent_at=now if whatsapp_opt_in else None,
         consent_source=consent_source if whatsapp_opt_in else None,
         source="REFERRAL" if referrer else source,
-        referral_code=_unique_referral_code(db, shop.id, name),
+        referral_code=phone,
         notes=notes,
     )
     db.add(c)
@@ -264,7 +292,8 @@ def champion_threshold(all_stats: dict[str, dict]) -> int | None:
     return counts[max(0, len(counts) // 10 - 1)]
 
 
-def serialize_customer(c: Customer, stats: dict | None = None, segments: list[str] | None = None, mask: bool = False) -> dict:
+def serialize_customer(c: Customer, stats: dict | None = None, segments: list[str] | None = None, mask: bool = False,
+                       referrals: dict | None = None) -> dict:
     s = stats or EMPTY_STATS
     tx = s.get("transactions", 0)
     return {
@@ -280,6 +309,7 @@ def serialize_customer(c: Customer, stats: dict | None = None, segments: list[st
         "consent_source": c.consent_source,
         "source": c.source,
         "referral_code": c.referral_code,
+        "referral_counts": referrals or NO_REFERRALS,
         "notes": c.notes,
         "status": c.status,
         "deletion_requested_at": iso(c.deletion_requested_at),

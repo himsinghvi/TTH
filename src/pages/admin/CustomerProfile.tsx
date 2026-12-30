@@ -5,7 +5,7 @@ import {
   ArrowLeft, Cake, Edit3, Gift, History, IdCard, MessageCircle, Minus, Plus, ShoppingBag, Trash2, Users,
 } from "lucide-react";
 import { api } from "../../lib/api";
-import { fmtDate, fmtDateTime, rupees } from "../../lib/format";
+import { fmtDate, fmtDateTime, fmtPhone, rupees } from "../../lib/format";
 import { errorText, toast } from "../../lib/toast";
 import type { CustomerSummary, Product, Receipt, Reward } from "../../lib/types";
 import {
@@ -177,12 +177,22 @@ export default function CustomerProfile() {
           </Card>
 
           <Card>
-            <CardHeader title="Referrals" icon={<Users className="h-5 w-5" />} subtitle={`Code: ${c.referral_code}`} />
+            <CardHeader title="Referrals" icon={<Users className="h-5 w-5" />} subtitle={`Referral code: ${fmtPhone(c.referral_code)} (mobile number)`} />
             <div className="space-y-1.5 px-5 pb-4 text-sm">
+              <div className="mb-2 grid grid-cols-2 gap-2 text-center">
+                <div className="rounded-xl bg-cream px-2 py-2">
+                  <div className="text-xl font-bold">{c.referral_counts.total}</div>
+                  <div className="text-[11px] text-stone-500">Friends joined</div>
+                </div>
+                <div className="rounded-xl bg-cream px-2 py-2">
+                  <div className="text-xl font-bold">{c.referral_counts.completed}</div>
+                  <div className="text-[11px] text-stone-500">Made first purchase</div>
+                </div>
+              </div>
               {c.referred_by && (
                 <div>Referred by <Link className="font-medium text-gold-700" to={`/admin/customers/${c.referred_by.id}`}>{c.referred_by.name}</Link> <Badge status={c.referred_by.status} /></div>
               )}
-              {c.referrals.length === 0 && !c.referred_by && <p className="text-stone-400">No referrals yet</p>}
+              {c.referrals.length === 0 && <p className="text-stone-400">No one has joined with their number yet</p>}
               {c.referrals.map((r) => (
                 <div key={r.id} className="flex items-center justify-between">
                   <Link to={`/admin/customers/${r.id}`} className="font-medium">{r.name}</Link>

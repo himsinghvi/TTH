@@ -213,7 +213,7 @@ def me(ctx: CustomerContext = Depends(get_portal_customer), db: Session = Depend
     rewards = db.scalars(select(Reward).where(Reward.customer_id == c.id, Reward.status == "AVAILABLE").order_by(Reward.expires_at)).all()
     messages = db.scalars(select(Notification).where(Notification.customer_id == c.id, Notification.audience == "CUSTOMER",
                                                      Notification.channel == "IN_APP").order_by(Notification.created_at.desc()).limit(10)).all()
-    referrals = db.scalar(select(func.count(Referral.id)).where(Referral.referrer_id == c.id, Referral.status == "COMPLETED")) or 0
+    refs = csvc.referral_counts(db, shop.id, [c.id]).get(c.id, csvc.NO_REFERRALS)
     return {
         "customer": csvc.serialize_customer(c, stats, segs),
         "shop": {"name": shop.name, "phone": shop.phone, "address": shop.address},
@@ -221,7 +221,8 @@ def me(ctx: CustomerContext = Depends(get_portal_customer), db: Session = Depend
         "qr_token": qr.token if qr else None,
         "available_rewards": [serialize_reward(r) for r in rewards],
         "messages": [{"id": m.id, "title": m.title, "message": m.message, "created_at": iso(m.created_at)} for m in messages],
-        "successful_referrals": referrals,
+        "successful_referrals": refs["completed"],
+        "referral_counts": refs,
     }
 
 
@@ -261,6 +262,7 @@ def my_offers(ctx: CustomerContext = Depends(get_portal_customer), db: Session =
         "draw_entries": [{"code": cp.code, "status": cp.status, "campaign_name": camp_names.get(cp.campaign_id), "created_at": iso(cp.created_at)} for cp in coupons],
         "my_entries": [{"campaign_id": e.campaign_id, "text": e.event_data.get("text"), "winner": bool(e.event_data.get("winner")), "created_at": iso(e.occurred_at)} for e in entries],
         "referral_code": c.referral_code,
+        "referral_counts": csvc.referral_counts(db, shop.id, [c.id]).get(c.id, csvc.NO_REFERRALS),
         "referrals": [{"name": r.referred.name.split(" ")[0], "status": r.status, "created_at": iso(r.created_at)} for r in referrals],
     }
 

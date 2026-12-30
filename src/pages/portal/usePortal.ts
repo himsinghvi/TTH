@@ -10,6 +10,7 @@ export interface PortalMe {
   available_rewards: Reward[];
   messages: { id: string; title: string; message: string; created_at: string }[];
   successful_referrals: number;
+  referral_counts: { total: number; completed: number };
 }
 
 export function usePortalMe() {
