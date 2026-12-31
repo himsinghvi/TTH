@@ -111,10 +111,7 @@ def compute_bill(db: Session, shop: Shop, customer: Customer | None, items: list
         prog = loyalty.progress(db, program, account)
         if prog:
             qualifies = total >= program.minimum_bill_paise
-            if qualifies and program.max_visits_per_day and account and loyalty.visits_today(db, account) >= program.max_visits_per_day:
-                qualifies = False
-                prog["note"] = "Daily stamp limit reached"
-            elif not qualifies:
+            if not qualifies:
                 prog["note"] = f"Bill under ₹{program.minimum_bill_paise / 100:g} earns no stamp"
             prog["will_earn_stamp"] = qualifies
             if qualifies:

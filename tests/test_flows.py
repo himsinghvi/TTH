@@ -42,11 +42,6 @@ def sale(client, customer_id, items, reward_ids=None, key=None, method="UPI"):
     })
 
 
-def set_daily_limit(client, n):
-    pid = client.get("/api/v1/loyalty/programs").json()["items"][0]["id"]
-    client.patch(f"/api/v1/loyalty/programs/{pid}", json={"max_visits_per_day": n})
-
-
 def test_login_rejects_bad_password():
     with TestClient(app) as c:
         r = c.post("/api/v1/auth/login", json={"email": OWNER_EMAIL, "password": "wrong"})
@@ -97,7 +92,6 @@ def test_bill_64_and_idempotency(client):
 
 
 def test_milestones_redemption_and_reversal(client):
-    set_daily_limit(client, 0)
     p = products(client)
     cust = client.post("/api/v1/customers", json={"name": "Loyal Lata", "phone": "9000000005"}).json()["customer"]
     tea = [{"product_id": p["TEA-12"], "quantity": 1}]
@@ -137,16 +131,19 @@ def test_milestones_redemption_and_reversal(client):
     # Cancelling the redemption bill restores the free tea
     client.post(f"/api/v1/transactions/{red['id']}/cancel", json={"reason": "Mistake"})
     assert client.get(f"/api/v1/rewards/{reward_id}").json()["status"] == "AVAILABLE"
-    set_daily_limit(client, 1)
 
 
-def test_daily_visit_limit(client):
+def test_many_stamps_same_day_and_removal(client):
     p = products(client)
-    cust = client.post("/api/v1/customers", json={"name": "Twice Daily", "phone": "9000000006"}).json()["customer"]
+    cust = client.post("/api/v1/customers", json={"name": "Thrice Daily", "phone": "9000000006"}).json()["customer"]
     tea = [{"product_id": p["TEA-12"], "quantity": 1}]
-    assert sale(client, cust["id"], tea).json()["loyalty"]["visit_added"] is True
-    second = sale(client, cust["id"], tea).json()
-    assert second["loyalty"]["visit_added"] is False
+    for _ in range(3):
+        assert sale(client, cust["id"], tea).json()["loyalty"]["visit_added"] is True
+    preview = client.post("/api/v1/transactions/preview", json={"customer_id": cust["id"], "items": tea}).json()
+    assert preview["loyalty"]["will_earn_stamp"] is True
+    assert client.get(f"/api/v1/loyalty/accounts/{cust['id']}").json()["lifetime_visits"] == 3
+    r = client.post("/api/v1/loyalty/adjustments", json={"customer_id": cust["id"], "delta": -1, "reason": "Removed at counter"})
+    assert r.status_code == 200 and r.json()["progress"]["lifetime_visits"] == 2
 
 
 def test_combo_discount_and_preview(client):

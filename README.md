@@ -41,7 +41,8 @@ The repo is a single Vercel project. Vercel builds the web app (Vite) and serves
 3. Their card appears. The drink defaults to Tea, or to their favourite drink. Choose Cash or UPI and tap **Mark Tea taken**. If a reward is ready (e.g. Free Tea), tap it first, then **Give Free Tea**.
 4. The bill is saved and the stamp is added. The customer's app shows the new stamp within about 8 seconds, without a reload.
 
-Normal Chai Card rules apply: one stamp per day and a ₹12 minimum. The screen says before you tap if a visit won't earn a stamp.
+5. Same customer having another tea? Tap **Another tea for …** to stamp again without rescanning. There is no daily limit: every tea of ₹12 or more earns a stamp.
+6. Stamped by mistake? Tap **Remove this stamp** (or **Remove a stamp** after scanning). The removal is kept in the customer's loyalty history.
 
 ### Staying signed in
 
@@ -96,7 +97,7 @@ Try this: open **New sale**, type `9876543210`, add a Tea and a Bun Maska, and t
 
 ## Key business rules
 
-- **Chai Card:** 1 stamp per qualifying bill (₹12 minimum, max 1 per day). Rewards: 5 visits = Free Tea, 10 = Free Bun Maska, 15 = any drink up to ₹30. Then a new card starts. All of these are editable in Settings.
+- **Chai Card:** 1 stamp per qualifying bill (₹12 minimum, no daily limit). Rewards: 5 visits = Free Tea, 10 = Free Bun Maska, 15 = any drink up to ₹30. Then a new card starts. All of these are editable in Settings.
 - A bill paid fully with a free reward does not earn a stamp. Cancelling or refunding a bill removes its stamp, revokes unused rewards it unlocked, and returns any reward used on it.
 - Billing is atomic and idempotent: a double-tap or an offline re-sync never creates a duplicate bill. Product names and prices are saved on each bill.
 - **Offline:** without internet, bills are saved on the device and synced automatically when the connection returns. The server re-prices them, and rewards can't be redeemed offline.

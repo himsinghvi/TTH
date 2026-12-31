@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Banknote, CheckCircle2, Coffee, Gift, Info, QrCode, ScanLine, Search, Smartphone, X } from "lucide-react";
+import { Banknote, CheckCircle2, Coffee, Gift, Info, MinusCircle, Plus, QrCode, ScanLine, Search, Smartphone, X } from "lucide-react";
 import { api } from "../../lib/api";
 import { rupees, uid } from "../../lib/format";
 import { errorText, toast } from "../../lib/toast";
@@ -103,6 +103,40 @@ export default function Stamp() {
     setScanOpen(true);
   };
 
+  const reload = async (id: string) => {
+    const fresh = await api.get<CustomerSummary>(`/customers/${id}`);
+    pick(fresh);
+    qc.invalidateQueries({ queryKey: ["customer", id] });
+    qc.invalidateQueries({ queryKey: ["overview"] });
+  };
+
+  const [busyAction, setBusyAction] = useState<"again" | "remove" | null>(null);
+
+  const anotherTea = async (id: string) => {
+    setBusyAction("again");
+    try {
+      await reload(id);
+    } catch (e) {
+      toast.error(errorText(e));
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const removeStamp = async (c: CustomerSummary) => {
+    if (!window.confirm(`Remove one stamp from ${c.name}'s Chai Card?`)) return;
+    setBusyAction("remove");
+    try {
+      await api.post("/loyalty/adjustments", { customer_id: c.id, delta: -1, reason: "Stamp removed at the counter" });
+      toast.success("Stamp removed");
+      await reload(c.id);
+    } catch (e) {
+      toast.error(errorText(e));
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
   const markTaken = async () => {
     if (!customer || !productId) return;
     setSaving(true);
@@ -180,6 +214,15 @@ export default function Stamp() {
           </Card>
 
           {customer.loyalty && <StampCard progress={customer.loyalty} size="sm" name="Before this visit" />}
+          {customer.loyalty && customer.loyalty.lifetime_visits > 0 && (
+            <button
+              onClick={() => removeStamp(customer)}
+              disabled={busyAction !== null}
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-red-600 hover:underline disabled:opacity-50"
+            >
+              <MinusCircle className="h-4 w-4" /> Remove a stamp (added by mistake)
+            </button>
+          )}
 
           {customer.available_rewards.length > 0 && (
             <div>
@@ -269,6 +312,14 @@ export default function Stamp() {
             <p className="text-xs text-stone-500">The customer's app updates within a few seconds.</p>
           </Card>
           {result.sale.loyalty?.progress && <StampCard progress={result.sale.loyalty.progress} name={result.customer.name} />}
+          <Button size="lg" className="w-full" onClick={() => anotherTea(result.customer.id)} loading={busyAction === "again"}>
+            <Plus className="h-5 w-5" /> Another tea for {result.customer.name}
+          </Button>
+          {result.sale.loyalty?.visit_added && (
+            <Button variant="outline" className="w-full text-red-600" onClick={() => removeStamp(result.customer)} loading={busyAction === "remove"}>
+              <MinusCircle className="h-4 w-4" /> Remove this stamp
+            </Button>
+          )}
           <div className="grid grid-cols-2 gap-2">
             <Link to={`/admin/sales/${result.sale.id}`}><Button variant="outline" className="w-full">View bill</Button></Link>
             <Button variant="dark" onClick={scanNext}><ScanLine className="h-4 w-4" /> Scan next customer</Button>

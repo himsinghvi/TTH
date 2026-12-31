@@ -23,7 +23,6 @@ class ProgramPatch(BaseModel):
     name: str | None = None
     description: str | None = None
     minimum_bill_paise: int | None = Field(default=None, ge=0)
-    max_visits_per_day: int | None = Field(default=None, ge=0, le=20)
     repeat_cycle_enabled: bool | None = None
     reward_validity_days: int | None = Field(default=None, ge=0, le=730)
     milestones: list[MilestoneIn] | None = None

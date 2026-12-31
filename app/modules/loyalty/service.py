@@ -1,8 +1,8 @@
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
-from app.core.timeutil import iso, local_day_bounds_utc, local_today
+from app.core.timeutil import iso
 from app.models import Customer, LoyaltyAccount, LoyaltyEvent, LoyaltyProgram, Reward, Shop, Transaction
 from app.modules.rewards.service import describe_reward_config, issue_reward
 from app.shared.notify import customer_message, owner_alert
@@ -89,19 +89,6 @@ def progress(db: Session, program: LoyaltyProgram | None, account: LoyaltyAccoun
     }
 
 
-def visits_today(db: Session, account: LoyaltyAccount) -> int:
-    start, end = local_day_bounds_utc(local_today())
-    total = db.scalar(
-        select(func.coalesce(func.sum(LoyaltyEvent.visit_delta), 0)).where(
-            LoyaltyEvent.loyalty_account_id == account.id,
-            LoyaltyEvent.event_type.in_(["VISIT_EARNED", "VISIT_REVERSED"]),
-            LoyaltyEvent.created_at >= start,
-            LoyaltyEvent.created_at < end,
-        )
-    )
-    return int(total or 0)
-
-
 def _add_one_visit(
     db: Session, shop: Shop, customer: Customer, program: LoyaltyProgram, account: LoyaltyAccount,
     event_type: str, transaction_id: str | None, actor_id: str | None, description: str,
@@ -156,8 +143,6 @@ def record_visit(db: Session, shop: Shop, customer: Customer, txn: Transaction, 
     account = get_account(db, customer, program)
     if txn.total_paise < program.minimum_bill_paise:
         result["reason"] = f"Bill below ₹{program.minimum_bill_paise / 100:g} minimum, no stamp"
-    elif program.max_visits_per_day and visits_today(db, account) >= program.max_visits_per_day:
-        result["reason"] = "Daily stamp limit already reached"
     else:
         _, reward = _add_one_visit(
             db, shop, customer, program, account, "VISIT_EARNED", txn.id, actor_id,
@@ -257,7 +242,6 @@ def serialize_program(db: Session, p: LoyaltyProgram) -> dict:
         "description": p.description,
         "program_type": p.program_type,
         "minimum_bill_paise": p.minimum_bill_paise,
-        "max_visits_per_day": p.max_visits_per_day,
         "repeat_cycle_enabled": p.repeat_cycle_enabled,
         "reward_validity_days": p.reward_validity_days,
         "milestones": [

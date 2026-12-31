@@ -19,7 +19,7 @@ interface ShopSettings {
   };
 }
 interface Program {
-  id: string; name: string; description: string | null; minimum_bill_paise: number; max_visits_per_day: number | null;
+  id: string; name: string; description: string | null; minimum_bill_paise: number;
   repeat_cycle_enabled: boolean; reward_validity_days: number | null; milestones: { visit: number; reward: any; reward_name?: string }[]; is_active: boolean;
 }
 
@@ -104,7 +104,7 @@ function LoyaltyTab() {
     setBusy(true);
     try {
       await api.patch(`/loyalty/programs/${p.id}`, {
-        name: p.name, description: p.description, minimum_bill_paise: p.minimum_bill_paise, max_visits_per_day: p.max_visits_per_day,
+        name: p.name, description: p.description, minimum_bill_paise: p.minimum_bill_paise,
         repeat_cycle_enabled: p.repeat_cycle_enabled, reward_validity_days: p.reward_validity_days, is_active: p.is_active,
         milestones: p.milestones.map(({ visit, reward }) => ({ visit, reward })),
       });
@@ -123,8 +123,7 @@ function LoyaltyTab() {
         <Toggle checked={p.is_active} onChange={(v) => setP({ ...p, is_active: v })} label="Chai Card loyalty is on" description="When off, bills don't earn stamps. Existing rewards stay in wallets." />
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Program name"><Input value={p.name} onChange={(e) => setP({ ...p, name: e.target.value })} /></Field>
-          <Field label="Minimum bill for a stamp (₹)"><Input inputMode="numeric" value={p.minimum_bill_paise / 100} onChange={(e) => setP({ ...p, minimum_bill_paise: num(e.target.value) * 100 })} /></Field>
-          <Field label="Max stamps per customer per day"><Input inputMode="numeric" value={p.max_visits_per_day ?? ""} onChange={(e) => setP({ ...p, max_visits_per_day: num(e.target.value) || null })} /></Field>
+          <Field label="Minimum bill for a stamp (₹)" hint="Every bill at or above this earns a stamp, as many times a day as the customer visits"><Input inputMode="numeric" value={p.minimum_bill_paise / 100} onChange={(e) => setP({ ...p, minimum_bill_paise: num(e.target.value) * 100 })} /></Field>
           <Field label="Rewards valid for (days)" hint="Empty = never expire"><Input inputMode="numeric" value={p.reward_validity_days ?? ""} onChange={(e) => setP({ ...p, reward_validity_days: num(e.target.value) || null })} /></Field>
         </div>
         <Toggle

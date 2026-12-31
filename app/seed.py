@@ -92,7 +92,7 @@ def seed_base(db) -> Shop:
     sku = {p.sku: p.id for p in db.scalars(select(Product).where(Product.shop_id == shop.id))}
     db.add(LoyaltyProgram(
         shop_id=shop.id, name="TTH Chai Card", description="Every qualifying visit earns a stamp. Rewards at 5, 10 and 15 visits, then the card repeats.",
-        minimum_bill_paise=1200, max_visits_per_day=1, repeat_cycle_enabled=True, reward_validity_days=60,
+        minimum_bill_paise=1200, max_visits_per_day=0, repeat_cycle_enabled=True, reward_validity_days=60,
         milestones=[
             {"visit": 5, "reward": {"type": "FREE_PRODUCT", "product_id": sku["TEA-12"], "name": "Free Tea"}},
             {"visit": 10, "reward": {"type": "FREE_PRODUCT", "product_id": sku["BM-40"], "name": "Free Bun Maska"}},

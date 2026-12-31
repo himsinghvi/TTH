@@ -238,7 +238,7 @@ class LoyaltyProgram(Base):
     description: Mapped[str | None] = mapped_column(Text)
     program_type: Mapped[str] = mapped_column(String(30), default="VISIT_BASED")
     minimum_bill_paise: Mapped[int] = mapped_column(Integer, default=1200)
-    max_visits_per_day: Mapped[int] = mapped_column(Integer, default=1)
+    max_visits_per_day: Mapped[int] = mapped_column(Integer, default=0)  # unused: Chai Card stamps have no daily limit
     repeat_cycle_enabled: Mapped[bool] = mapped_column(Boolean, default=True)
     reward_validity_days: Mapped[int | None] = mapped_column(Integer, default=60)
     # [{"visit": 5, "reward": {"name":..., "type":..., "product_id":..., "max_value_paise":...}}]
